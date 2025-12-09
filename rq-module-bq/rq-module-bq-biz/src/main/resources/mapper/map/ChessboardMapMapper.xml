@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rq.satellite.module.bq.dal.mysql.map.ChessboardMapMapper">
+    <resultMap type="com.rq.satellite.module.bq.dal.dataobject.map.ChessboardMapDO" id="ChessboardMapResult">
+        <result property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="map" column="map"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="mapSetting" column="map_setting"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="mapCenter" column="map_center"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="image" column="image"/>
+        <result property="mapType" column="map_type"/>
+        <result property="imageName" column="image_name"/>
+        <result property="workspace" column="workspace"/>
+        <result property="layer" column="layer"/>
+        <result property="mapWidth" column="map_width"/>
+        <result property="mapHeight" column="map_height"/>
+        <result property="sideLength" column="side_length"/>
+        <result property="leftLat" column="left_lat"/>
+        <result property="leftLng" column="left_lng"/>
+        <result property="rightLat" column="right_lat"/>
+        <result property="rightLng" column="right_lng"/>
+        <result property="deleted" column="deleted"/>
+        <result property="creator" column="creator"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updater" column="updater"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <resultMap type="com.rq.satellite.module.bq.controller.admin.map.vo.ChessboardMapVO" id="ChessboardMapVoResult">
+        <result property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="map" column="map"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="mapSetting" column="map_setting"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="mapCenter" column="map_center"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="image" column="image"/>
+        <result property="mapType" column="map_type"/>
+        <result property="imageName" column="image_name"/>
+        <result property="workspace" column="workspace"/>
+        <result property="layer" column="layer"/>
+        <result property="mapWidth" column="map_width"/>
+        <result property="mapHeight" column="map_height"/>
+        <result property="sideLength" column="side_length"/>
+        <result property="leftLat" column="left_lat"/>
+        <result property="leftLng" column="left_lng"/>
+        <result property="rightLat" column="right_lat"/>
+        <result property="rightLng" column="right_lng"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectChessboardMapVo">
+        select
+            t.id,t.title,t.map_type,t.map,t.image,t.side_length,t.left_lat,t.left_lng,t.right_lat,t.map_width,t.map_height,
+            t.right_lng,t.deleted,t.creator,t.create_time,t.updater,t.update_time,t.remark,t.workspace,t.layer,
+            t.map_center,t.image_name,t.map_setting
+        from chessboard_map as t
+    </sql>
+
+    <select id="selectChessboardMapVoById" parameterType="Long" resultMap="ChessboardMapVoResult">
+            <include refid="selectChessboardMapVo"/>
+            where t.id = #{id} and t.deleted = 0 
+    </select>
+
+    <select id="page" resultMap="ChessboardMapVoResult">
+        select t.id,t.title,t.map_type,t.image,t.side_length,t.left_lat,t.left_lng,t.right_lat,
+        t.right_lng,t.creator,t.create_time,t.updater,t.update_time,t.remark,t.map_width,t.map_height,
+        t.workspace,t.layer,t.map_center,t.image_name
+        from chessboard_map as t
+        <where>
+            <if test="dto.title != null  and dto.title != ''">
+                and t.title = #{dto.title}
+            </if>
+            <if test="dto.mapType != null  and dto.mapType != ''">
+                and t.map_type = #{dto.mapType}
+            </if>
+
+            AND t.deleted = 0
+        </where>
+        order by t.id desc
+    </select>
+</mapper>

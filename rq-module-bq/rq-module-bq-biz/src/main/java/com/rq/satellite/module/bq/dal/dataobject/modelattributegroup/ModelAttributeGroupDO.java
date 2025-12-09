@@ -1,0 +1,47 @@
+package com.rq.satellite.module.bq.dal.dataobject.modelattributegroup;
+
+import lombok.*;
+import java.util.*;
+import java.time.LocalDateTime;
+import java.time.LocalDateTime;
+import com.baomidou.mybatisplus.annotation.*;
+import com.rq.satellite.framework.mybatis.core.dataobject.BaseDO;
+
+/**
+ * 模型属性分组 DO
+ *
+ * @author 睿淇科技
+ */
+@TableName("om_model_attribute_group")
+@KeySequence("om_model_attribute_group_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@Data
+@EqualsAndHashCode(callSuper = true)
+@ToString(callSuper = true)
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ModelAttributeGroupDO extends BaseDO {
+
+    /**
+     * [id]
+     */
+    @TableId
+    private Long id;
+    /**
+     * 分组名
+     */
+    private String name;
+    /**
+     * 模型代码
+     */
+    private String modelCode;
+    /**
+     * 状态
+     */
+    private Integer status;
+    /**
+     * 数据版本
+     */
+    private Integer ver;
+
+}

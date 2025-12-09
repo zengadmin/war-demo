@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rq.satellite.module.bq.dal.mysql.scenario.ScenarioSeatChessMapper">
+
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
+     -->
+
+
+    <delete id="deleteByScenarioIdAndNotInIds">
+        DELETE FROM bd_scenario_seat_chess
+        WHERE scenario_id = #{scenarioId}
+        <if test="scenarioChessId != null and scenarioChessId.size() > 0">
+                AND scenario_chess_id NOT IN
+                <foreach item="id" collection="scenarioChessId" separator="," close=")" open="(" index="">
+                    #{id}
+                </foreach>
+            </if>
+    </delete>
+
+    <select id="selectScenarioChessIdByScenarioIdAndSeatId" resultType="java.lang.Long">
+        SELECT scenario_chess_id
+        FROM bd_scenario_seat_chess
+        WHERE scenario_id = #{scenarioId}
+        AND seat_id = #{seatId}
+    </select>
+
+    <delete id="deleteByScenarioIdAndMapType">
+        DELETE FROM bd_scenario_seat_chess
+        WHERE scenario_id = #{scenarioId}
+        AND map_type = #{mapType}
+    </delete>
+</mapper>

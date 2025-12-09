@@ -1,0 +1,39 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.rq.satellite</groupId>
+        <artifactId>rq-module-bq</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>rq-module-bq-core</artifactId>
+    <packaging>jar</packaging>
+
+    <name>rq-module-bq-core</name>
+
+
+    <dependencies>
+        <dependency>
+            <groupId>com.rq.satellite</groupId>
+            <artifactId>rq-module-bq-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.rq.satellite</groupId>
+            <artifactId>rq-common</artifactId>
+        </dependency>
+
+        <!-- 参数校验 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>com.rq.satellite</groupId>
+            <artifactId>rq-spring-boot-starter-redis</artifactId>
+        </dependency>
+    </dependencies>
+</project>

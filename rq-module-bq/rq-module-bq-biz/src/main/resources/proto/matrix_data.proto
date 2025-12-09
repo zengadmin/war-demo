@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package com.rq.satellite.module.bq.service.scenario;
+
+option java_package = "com.rq.satellite.module.bq.service.scenario";
+option java_outer_classname = "MatrixDataProto";
+
+message MatrixRow {
+  repeated double values = 1 [packed = true];
+}
+
+message MatrixData {
+  repeated MatrixRow rows = 1;
+  string source_file = 2;
+  int64 timestamp = 3;
+  int32 version = 4;
+  map<string, string> metadata = 5;
+}

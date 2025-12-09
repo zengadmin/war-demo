@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rq.satellite.module.bq.dal.mysql.processreportstatistics.ProcessReportStatisticsMapper">
+
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
+     -->
+    <select id="getDamagedData"
+            resultType="com.rq.satellite.module.bq.controller.admin.processreportstatistics.vo.ReportStatisticsVO">
+
+        WITH RECURSIVE round_full_list AS (
+
+            SELECT 0 AS round_id
+            UNION ALL
+
+            SELECT round_id + 1 FROM round_full_list WHERE round_id &lt; #{roundNum}
+            )
+        SELECT
+            r.round_id AS name,
+            IFNULL(s.value, 0) AS value
+        FROM
+            round_full_list r
+            LEFT JOIN (
+
+            SELECT
+            round_id,
+            count(*) AS value
+            FROM
+            `bd_process_report_statistics`
+            WHERE
+            process_id = #{processId}
+            AND map_type = #{mapType}
+            AND camp_code = #{campCode}
+            AND loss_level != 0
+            GROUP BY
+            round_id
+            ) s ON r.round_id = s.round_id
+        ORDER BY
+            r.round_id;
+    </select>
+    <select id="getDeathData"
+            resultType="com.rq.satellite.module.bq.controller.admin.processreportstatistics.vo.ReportStatisticsVO">
+
+        WITH RECURSIVE round_full_list AS (
+
+            SELECT 0 AS round_id
+            UNION ALL
+
+            SELECT round_id + 1 FROM round_full_list WHERE round_id &lt; #{roundNum}
+            )
+        SELECT
+            r.round_id AS name,
+            IFNULL(s.value, 0) AS value
+        FROM
+            round_full_list r
+            LEFT JOIN (
+
+            SELECT
+            round_id,
+            count(*) AS value
+            FROM
+            `bd_process_report_statistics`
+            WHERE
+            process_id = #{processId}
+            AND map_type = #{mapType}
+            AND camp_code = #{campCode}
+            AND death_status = 1
+            GROUP BY
+            round_id
+            ) s ON r.round_id = s.round_id
+        ORDER BY
+            r.round_id;
+    </select>
+
+    <select id="getIntactData"
+            resultType="com.rq.satellite.module.bq.controller.admin.processreportstatistics.vo.ReportStatisticsVO">
+
+        WITH RECURSIVE round_full_list AS (
+
+        SELECT 0 AS round_id
+        UNION ALL
+
+        SELECT round_id + 1 FROM round_full_list WHERE round_id &lt; #{roundNum}
+        )
+        SELECT
+        r.round_id AS name,
+        IFNULL(s.value, 0) AS value
+        FROM
+        round_full_list r
+        LEFT JOIN (
+
+        SELECT
+        round_id,
+        count(*) AS value
+        FROM
+        `bd_process_report_statistics`
+        WHERE
+        process_id = #{processId}
+        AND map_type = #{mapType}
+        AND camp_code = #{campCode}
+        AND loss_level = 0
+        GROUP BY
+        round_id
+        ) s ON r.round_id = s.round_id
+        ORDER BY
+        r.round_id;
+    </select>
+
+    <select id="getComprehensiveData"
+            resultType="com.rq.satellite.module.bq.controller.admin.processreportstatistics.vo.ReportStatisticsVO">
+
+        SELECT
+            ic.伤情分类 as name,
+            COALESCE(COUNT(dc.分类归属), 0) AS value
+        FROM
+            (SELECT '轻伤' AS 伤情分类, 1 AS 排序 UNION ALL
+            SELECT '中伤' AS 伤情分类, 2 AS 排序 UNION ALL
+            SELECT '重伤' AS 伤情分类, 3 AS 排序 UNION ALL
+            SELECT '死亡' AS 伤情分类, 4 AS 排序) ic
+            LEFT JOIN
+            (SELECT
+            CASE
+            WHEN death_status = 1 THEN '死亡'
+            WHEN ABS(
+            CAST(`data`->>'$.currentLevel' AS DECIMAL(10,2)) -
+            CAST(
+            JSON_UNQUOTE(
+            JSON_EXTRACT(
+            chess_json,
+            REPLACE(
+            JSON_UNQUOTE(JSON_SEARCH(chess_json, 'one', 'currentLevel', NULL, '$[*].attributeCode')),
+            '.attributeCode',
+            '.data'
+            )
+            )
+            ) AS DECIMAL(10,2)
+            )
+            ) BETWEEN 1 AND 3 THEN '轻伤'
+            WHEN ABS(
+            CAST(`data`->>'$.currentLevel' AS DECIMAL(10,2)) -
+            CAST(
+            JSON_UNQUOTE(
+            JSON_EXTRACT(
+            chess_json,
+            REPLACE(
+            JSON_UNQUOTE(JSON_SEARCH(chess_json, 'one', 'currentLevel', NULL, '$[*].attributeCode')),
+            '.attributeCode',
+            '.data'
+            )
+            )
+            ) AS DECIMAL(10,2)
+            )
+            ) BETWEEN 4 AND 6 THEN '中伤'
+            WHEN ABS(
+            CAST(`data`->>'$.currentLevel' AS DECIMAL(10,2)) -
+            CAST(
+            JSON_UNQUOTE(
+            JSON_EXTRACT(
+            chess_json,
+            REPLACE(
+            JSON_UNQUOTE(JSON_SEARCH(chess_json, 'one', 'currentLevel', NULL, '$[*].attributeCode')),
+            '.attributeCode',
+            '.data'
+            )
+            )
+            ) AS DECIMAL(10,2)
+            )
+            ) BETWEEN 7 AND 9 THEN '重伤'
+            ELSE '其他'
+            END AS 分类归属
+            FROM wargame.bd_process_chess
+            WHERE
+            deleted = 0
+            AND process_id = #{processId}
+            AND map_type = #{mapType}
+            AND camp_code = #{campCode}
+            AND JSON_SEARCH(chess_json, 'one', 'currentLevel', NULL, '$[*].attributeCode') IS NOT NULL) dc
+        ON ic.伤情分类 = dc.分类归属
+        GROUP BY ic.伤情分类, ic.排序
+        ORDER BY ic.排序;
+    </select>
+</mapper>

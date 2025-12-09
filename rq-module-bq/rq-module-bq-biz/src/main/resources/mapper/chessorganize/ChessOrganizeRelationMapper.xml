@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rq.satellite.module.bq.dal.mysql.chessorganize.ChessOrganizeRelationMapper">
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
+     -->
+    <delete id="deleteByChessOrganizeId">
+        delete from bd_chess_organize_relation where chess_organize_id = #{chessOrganizeId}
+    </delete>
+
+    <resultMap id="treeMap"
+               type="com.rq.satellite.module.bq.controller.admin.chessorganize.vo.ChessOrganizeRelationTreeVO">
+        <id property="id" column="id"/>
+        <result property="chessOrganizeId" column="chess_organize_id"/>
+        <result property="type" column="type"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="chessId" column="chess_id"/>
+        <result property="treeId" column="tree_id"/>
+        <result property="chessName" column="chess_name"/>
+        <result property="chessModelCode" column="chess_model_code"/>
+        <result property="chessProps" column="chess_props"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+    </resultMap>
+
+    <select id="listExtra" resultMap="treeMap">
+        SELECT r.chess_organize_id,
+        r.tree_id,
+        r.type,
+        r.parent_id,
+        r.chess_id,
+        r.chess_name,
+        d.data AS chess_props,
+        d.model_code AS chess_model_code
+        FROM bd_chess_organize_relation r
+        LEFT JOIN bd_chess_data d ON d.instance_id = r.chess_id
+        AND d.attribute_code = 'ATTRIBUTE_JSON_CODE'
+        WHERE r.chess_organize_id = #{chessOrganizeId}
+        AND r.deleted = 0
+        AND d.deleted = 0
+    </select>
+</mapper>
